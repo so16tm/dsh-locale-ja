@@ -13,6 +13,12 @@ type SettingsReader = {
 export declare function selectedLanguage(settings: SettingsReader | undefined): string | undefined;
 /** English instruction that keeps the agent's messages in Japanese. */
 export declare const REPLY_INSTRUCTION: string;
+/**
+ * Notice DSH 0.3+ puts in the conversation when this section changes or goes away. There the
+ * earlier instruction stays in the history, so the notice says which one stops applying; it also
+ * precedes the instruction when Japanese is chosen again. Older DSH rebuilds the prompt instead.
+ */
+export declare const REPLY_SUPERSEDED = "Any earlier instruction to always write in Japanese no longer applies unless it is repeated after this notice.";
 /** Whether Settings → General → Language holds an explicit Japanese choice. */
 export declare function japaneseSelected(settings: SettingsReader | undefined): boolean;
 /**
