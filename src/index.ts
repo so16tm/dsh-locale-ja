@@ -38,6 +38,16 @@ export const REPLY_INSTRUCTION = [
   'Leave code, commands, file paths, identifiers, log excerpts, and quoted text in their original form.',
 ].join(' ');
 
+/**
+ * Notice DSH 0.3+ puts in the conversation when this section changes or goes away. There the
+ * earlier instruction stays in the history, so the notice says which one stops applying; it also
+ * precedes the instruction when Japanese is chosen again. Older DSH rebuilds the prompt instead.
+ */
+export const REPLY_SUPERSEDED =
+  // Names this section's own instruction, so one the user wrote elsewhere stays in force.
+  'The earlier language-setting instruction that begins "Always write your messages to the user in Japanese" ' +
+  'no longer applies unless it is repeated after this notice.';
+
 /** Whether Settings → General → Language holds an explicit Japanese choice. */
 export function japaneseSelected(settings: SettingsReader | undefined): boolean {
   return selectedLanguage(settings)?.toLowerCase().split('-')[0] === 'ja';
@@ -59,6 +69,8 @@ export function apply(ctx: Context, config: Config | undefined): void {
       order: REPLY_LANGUAGE_ORDER,
       text: () => (japaneseSelected(ctx.get('settings')) ? REPLY_INSTRUCTION : ''),
       interpolate: false,
+      replacement: REPLY_SUPERSEDED,
+      retirement: REPLY_SUPERSEDED,
     });
   });
 }

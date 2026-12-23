@@ -55,7 +55,9 @@ function runtime(name) {
   const { exports } = loadBundle(require.resolve(RUNTIMES[name]), {
     'react/jsx-runtime': {},
     react: {},
+    // DSH 0.3 imports ui-primitives through its `/client` entry, earlier releases through the package root.
     '@deepseek-ai/dsh-client-ui-primitives': {},
+    '@deepseek-ai/dsh-client-ui-primitives/client': {},
     '@deepseek-ai/dsh-client-store': {},
   });
   const locale = new exports.LocaleRuntime(new Context());
@@ -178,7 +180,12 @@ for (const name of Object.keys(RUNTIMES)) {
 test('host entry asks the agent to reply in Japanese only while Japanese is chosen', async () => {
   const host = await import('../lib/index.js');
   const ctx = new Context();
-  ctx.plugin(SystemPrompt, {});
+  // What the Session has already been told; assemblies without a session never read it.
+  let committed = [];
+  ctx.provide('sessionProjections', {
+    register: async () => ({ stateOf: () => ({ sections: committed, complete: false, needsRebuild: false }) }),
+  });
+  await ctx.plugin(SystemPrompt, {});
   let preference;
   ctx.provide('settings', { describe: () => [{ ns: 'locale', value: { preference } }] });
   const prompt = async () => renderPrompt(await ctx.systemPrompt.assemble());
@@ -194,7 +201,24 @@ test('host entry asks the agent to reply in Japanese only while Japanese is chos
   assert.ok(!(await prompt()).includes(host.REPLY_INSTRUCTION));
   preference = 'ja';
   assert.ok((await prompt()).includes(host.REPLY_INSTRUCTION));
+
+  // An ongoing session keeps earlier system messages, so DSH sends updates instead of a new prompt.
+  const session = { surface: { nodes: [{}], systemNodes: [] } };
+  const updates = async () => {
+    const { systemUpdates } = await ctx.systemPrompt.assemble({ session });
+    return systemUpdates(false).flatMap(({ message }) => message.content.map((block) => block.text));
+  };
+  const told = (text) => [{ name: host.REPLY_LANGUAGE_SECTION, order: 10150, text }];
+  committed = told(host.REPLY_INSTRUCTION);
+  preference = 'en';
+  assert.ok((await updates()).includes(host.REPLY_SUPERSEDED));
+  committed = told('');
+  preference = 'ja';
+  assert.ok((await updates()).includes(host.REPLY_INSTRUCTION));
+  committed = told(host.REPLY_INSTRUCTION);
+  assert.ok(!(await updates()).includes(host.REPLY_INSTRUCTION), 'an unchanged instruction is not repeated');
   await fork.dispose();
+  assert.ok((await updates()).includes(host.REPLY_SUPERSEDED), 'unloading withdraws the instruction');
   assert.ok(!(await prompt()).includes(host.REPLY_INSTRUCTION));
 
   const off = ctx.plugin(host, { replyInUiLanguage: false });
