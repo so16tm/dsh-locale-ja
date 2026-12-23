@@ -44,7 +44,9 @@ export const REPLY_INSTRUCTION = [
  * precedes the instruction when Japanese is chosen again. Older DSH rebuilds the prompt instead.
  */
 export const REPLY_SUPERSEDED =
-  'Any earlier instruction to always write in Japanese no longer applies unless it is repeated after this notice.';
+  // Names this section's own instruction, so one the user wrote elsewhere stays in force.
+  'The earlier language-setting instruction that begins "Always write your messages to the user in Japanese" ' +
+  'no longer applies unless it is repeated after this notice.';
 
 /** Whether Settings → General → Language holds an explicit Japanese choice. */
 export function japaneseSelected(settings: SettingsReader | undefined): boolean {

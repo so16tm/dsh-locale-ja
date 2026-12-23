@@ -18,7 +18,7 @@ export declare const REPLY_INSTRUCTION: string;
  * earlier instruction stays in the history, so the notice says which one stops applying; it also
  * precedes the instruction when Japanese is chosen again. Older DSH rebuilds the prompt instead.
  */
-export declare const REPLY_SUPERSEDED = "Any earlier instruction to always write in Japanese no longer applies unless it is repeated after this notice.";
+export declare const REPLY_SUPERSEDED: string;
 /** Whether Settings → General → Language holds an explicit Japanese choice. */
 export declare function japaneseSelected(settings: SettingsReader | undefined): boolean;
 /**

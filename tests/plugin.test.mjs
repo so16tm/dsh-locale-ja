@@ -55,11 +55,10 @@ function runtime(name) {
   const { exports } = loadBundle(require.resolve(RUNTIMES[name]), {
     'react/jsx-runtime': {},
     react: {},
-    // DSH 0.3 imports these through their `/client` entry, earlier releases through the package root.
+    // DSH 0.3 imports ui-primitives through its `/client` entry, earlier releases through the package root.
     '@deepseek-ai/dsh-client-ui-primitives': {},
     '@deepseek-ai/dsh-client-ui-primitives/client': {},
     '@deepseek-ai/dsh-client-store': {},
-    '@deepseek-ai/dsh-client-store/client': {},
   });
   const locale = new exports.LocaleRuntime(new Context());
   for (const [ns, dictionary] of Object.entries(english)) locale.register(ns, 'en', dictionary);
